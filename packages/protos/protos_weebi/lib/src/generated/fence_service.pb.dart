@@ -773,9 +773,11 @@ class ReadAllBoutiquesResponse extends $pb.GeneratedMessage {
 class ReadDevicesRequest extends $pb.GeneratedMessage {
   factory ReadDevicesRequest({
     $core.String? chainId,
+    $core.String? deviceId,
   }) {
     final result = create();
     if (chainId != null) result.chainId = chainId;
+    if (deviceId != null) result.deviceId = deviceId;
     return result;
   }
 
@@ -794,6 +796,7 @@ class ReadDevicesRequest extends $pb.GeneratedMessage {
           const $pb.PackageName(_omitMessageNames ? '' : 'weebi.fence.service'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'chainId', protoName: 'chainId')
+    ..aOS(2, _omitFieldNames ? '' : 'deviceId', protoName: 'deviceId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -823,6 +826,16 @@ class ReadDevicesRequest extends $pb.GeneratedMessage {
   $core.bool hasChainId() => $_has(0);
   @$pb.TagNumber(1)
   void clearChainId() => $_clearField(1);
+
+  /// / When set on isADeviceInChain, compares enrollment order for this device.
+  @$pb.TagNumber(2)
+  $core.String get deviceId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set deviceId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDeviceId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDeviceId() => $_clearField(2);
 }
 
 class IsADeviceInChainResponse extends $pb.GeneratedMessage {
