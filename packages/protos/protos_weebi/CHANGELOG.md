@@ -1,6 +1,14 @@
 # changelog
 
 
+## 1.5.3 - 2026 december
+
+- add deviceId
+
+## 1.5.2 - 2026 december
+
+- `ReadDevicesRequest.deviceId`: optional; `isADeviceInChain` with it means an earlier active device exists
+
 ## 1.5.1 - 2026 november
 
 - `ArticleBasketPb.doNotSellProxiesSeparately`: optionally hide basket component articles from separate sale

@@ -305,13 +305,25 @@ const ReadDevicesRequest$json = {
   '1': 'ReadDevicesRequest',
   '2': [
     {'1': 'chainId', '3': 1, '4': 1, '5': 9, '10': 'chainId'},
+    {
+      '1': 'deviceId',
+      '3': 2,
+      '4': 1,
+      '5': 9,
+      '9': 0,
+      '10': 'deviceId',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_deviceId'},
   ],
 };
 
 /// Descriptor for `ReadDevicesRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List readDevicesRequestDescriptor =
-    $convert.base64Decode(
-        'ChJSZWFkRGV2aWNlc1JlcXVlc3QSGAoHY2hhaW5JZBgBIAEoCVIHY2hhaW5JZA==');
+final $typed_data.Uint8List readDevicesRequestDescriptor = $convert.base64Decode(
+    'ChJSZWFkRGV2aWNlc1JlcXVlc3QSGAoHY2hhaW5JZBgBIAEoCVIHY2hhaW5JZBIfCghkZXZpY2'
+    'VJZBgCIAEoCUgAUghkZXZpY2VJZIgBAUILCglfZGV2aWNlSWQ=');
 
 @$core.Deprecated('Use isADeviceInChainResponseDescriptor instead')
 const IsADeviceInChainResponse$json = {
