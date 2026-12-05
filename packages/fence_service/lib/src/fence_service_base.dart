@@ -3004,12 +3004,23 @@ class FenceService extends FenceServiceBase {
     }
   }
 
+  /// True when [a] was enrolled before [b] (timestamp, then deviceId).
+  static bool _deviceEnrolledEarlier(Device a, Device b) {
+    final secCmp = a.timestamp.seconds.compareTo(b.timestamp.seconds);
+    if (secCmp != 0) return secCmp < 0;
+    final nanosCmp = a.timestamp.nanos.compareTo(b.timestamp.nanos);
+    if (nanosCmp != 0) return nanosCmp < 0;
+    return a.deviceId.compareTo(b.deviceId) < 0;
+  }
+
   @override
   Future<IsADeviceInChainResponse> isADeviceInChain(
       ServiceCall? call, ReadDevicesRequest request) async {
     final log = _logger.withContext(call);
-    log.logRpcEntry('isADeviceInChain',
-        requestData: {'chainId': request.chainId});
+    log.logRpcEntry('isADeviceInChain', requestData: {
+      'chainId': request.chainId,
+      'deviceId': request.deviceId,
+    });
     if (request.chainId.isEmpty) {
       throw GrpcError.invalidArgument('chainId cannot be empty');
     }
@@ -3028,9 +3039,25 @@ class FenceService extends FenceServiceBase {
         }
       }
     }
-    log.logRpcExit('isADeviceInChain',
-        resultData: {'isADevice': devices.isNotEmpty});
-    return IsADeviceInChainResponse(isADevice: devices.isNotEmpty);
+
+    final bool isADevice;
+    if (request.deviceId.isEmpty) {
+      // Legacy clients: any active device in the chain.
+      isADevice = devices.isNotEmpty;
+    } else {
+      final self =
+          devices.where((d) => d.deviceId == request.deviceId).firstOrNull;
+      if (self == null) {
+        // Unknown id with other devices → pull; empty chain → push.
+        isADevice = devices.isNotEmpty;
+      } else {
+        isADevice = devices.any((d) =>
+            d.deviceId != self.deviceId && _deviceEnrolledEarlier(d, self));
+      }
+    }
+
+    log.logRpcExit('isADeviceInChain', resultData: {'isADevice': isADevice});
+    return IsADeviceInChainResponse(isADevice: isADevice);
   }
 
   @override

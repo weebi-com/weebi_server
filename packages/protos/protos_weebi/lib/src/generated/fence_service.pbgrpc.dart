@@ -279,11 +279,9 @@ class FenceServiceClient extends $grpc.Client {
   }
 
   /// / scans all firm's devices, disregarding user rights
-  /// / used both in :
-  /// / weebi_app signups to REQUIRE that user pushes device data
-  /// / weebi_app device linking to PREVENT user from pushing data, pulling only
-  ///  will be false by default, which is safer since it avoids corrupting data when linking new device that potentially weebi_app with different data
-  ///  == isOneDevice at least
+  /// / Without deviceId: true if any active device exists (legacy clients).
+  /// / With deviceId: true if another active device was enrolled earlier than
+  /// / that device (second+ till should pull; the first enrolled till pushes).
   $grpc.ResponseFuture<$1.IsADeviceInChainResponse> isADeviceInChain(
     $1.ReadDevicesRequest request, {
     $grpc.CallOptions? options,
