@@ -31,6 +31,7 @@ import 'package:test/test.dart';
 import 'grpc_web_wire_client.dart';
 
 const _fencePrefix = '/weebi.fence.service.FenceService';
+const _billingPrefix = '/weebi.billing.service.BillingService';
 
 String? _extractCookieValue(List<String> setCookies, String cookieName) {
   final prefix = '$cookieName=';
@@ -296,6 +297,81 @@ void main() {
       await nativeFence.deleteOneDevice(
         DeleteDeviceRequest(chainId: firmId, device: pairedDevice),
         options: CallOptions(metadata: {'authorization': mobileLogin.accessToken}),
+      );
+
+      // 6b. App -> Web magic-link billing handoff through Envoy:
+      // Mobile mints link over native gRPC -> browser exchanges token via Envoy ->
+      // BillingService.readLicenses & readBillingProducts succeed with billingRights.
+      final bridgeLink = await nativeFence.createWebBridgeLink(
+        CreateWebBridgeLinkRequest(productId: 'premium'),
+        options: CallOptions(metadata: {'authorization': mobileLogin.accessToken}),
+      );
+      expect(bridgeLink.token, isNotEmpty);
+
+      final bridgeExchanged = await envoyWeb.unary(
+        '$_fencePrefix/exchangeWebBridgeToken',
+        ExchangeWebBridgeTokenRequest(token: bridgeLink.token).writeToBuffer(),
+        Tokens.fromBuffer,
+      );
+      expect(bridgeExchanged.isOk, isTrue, reason: bridgeExchanged.grpcMessage);
+      final bridgeSessionId = bridgeExchanged.message!.sessionId;
+      expect(bridgeSessionId, isNotEmpty);
+      expect(bridgeExchanged.message!.accessToken, isEmpty);
+      expect(
+        _extractCookieValue(bridgeExchanged.setCookies, 'weebi_session_id'),
+        bridgeSessionId,
+        reason: 'Envoy must set weebi_session_id cookie on exchangeWebBridgeToken',
+      );
+      final bridgeMeta = <String, String>{
+        'x-session-id': bridgeSessionId,
+        'cookie': 'weebi_session_id=$bridgeSessionId',
+      };
+      addTearDown(() async {
+        await envoyWeb.unary(
+          '$_fencePrefix/logout',
+          Empty().writeToBuffer(),
+          Empty.fromBuffer,
+          metadata: bridgeMeta,
+        );
+      });
+
+      final bridgeUserRes = await envoyWeb.unary(
+        '$_fencePrefix/readOneUser',
+        UserId().writeToBuffer(),
+        ReadOneUserResponse.fromBuffer,
+        metadata: bridgeMeta,
+      );
+      expect(bridgeUserRes.isOk, isTrue, reason: bridgeUserRes.grpcMessage);
+      expect(
+        bridgeUserRes.message!.user.permissions.billingRights.rights
+            .contains(Right.read),
+        isTrue,
+      );
+
+      final bridgeLicensesRes = await envoyWeb.unary(
+        '$_billingPrefix/readLicenses',
+        Empty().writeToBuffer(),
+        ReadLicensesResponse.fromBuffer,
+        metadata: bridgeMeta,
+      );
+      expect(
+        bridgeLicensesRes.isOk,
+        isTrue,
+        reason:
+            'BillingService.readLicenses after magic-link exchange failed (${bridgeLicensesRes.grpcStatus}): ${bridgeLicensesRes.grpcMessage}',
+      );
+
+      final bridgeProductsRes = await envoyWeb.unary(
+        '$_billingPrefix/readBillingProducts',
+        Empty().writeToBuffer(),
+        ReadBillingProductsResponse.fromBuffer,
+        metadata: bridgeMeta,
+      );
+      expect(
+        bridgeProductsRes.isOk,
+        isTrue,
+        reason:
+            'BillingService.readBillingProducts after magic-link exchange failed (${bridgeProductsRes.grpcStatus}): ${bridgeProductsRes.grpcMessage}',
       );
 
       // 7. Logout via Envoy invalidates server session and afterward rejects requests

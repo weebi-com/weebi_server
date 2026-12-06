@@ -160,6 +160,22 @@ void main() async {
     poolService.release(db);
     expect(session, isNotNull);
 
+    final resolved = await fenceService.getSessionInternal(
+      ServiceCallTest('', apiKey: AppEnvironment.envoyApiKey),
+      SessionRequest(sessionId: exchanged.sessionId),
+    );
+    expect(resolved.accessToken, isNotEmpty);
+    expect(resolved.refreshToken, isEmpty,
+        reason: 'getSessionInternal must return only the access JWT');
+    final resolvedPerms = resolved.accessToken.userPermissions;
+    expect(resolvedPerms.firmId, isNotEmpty);
+    expect(resolvedPerms.billingRights.rights, contains(Right.read));
+    expect(resolvedPerms.billingRights.rights, contains(Right.create));
+
+    final storedRefresh = session!['refreshToken'] as String? ?? '';
+    expect(storedRefresh, isNotEmpty);
+    expect(JsonWebToken.parse(storedRefresh).payload['tokenType'], 'refresh');
+
     expect(
       () => fenceService.exchangeWebBridgeToken(
         null,
