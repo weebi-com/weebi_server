@@ -317,6 +317,12 @@ void main() async {
       SessionRequest(sessionId: tokens.sessionId),
     );
     expect(result.accessToken, isNotEmpty);
+    expect(result.refreshToken, isEmpty,
+        reason: 'getSessionInternal must not expose refreshToken to Envoy');
+    expect(
+      result.accessToken.userPermissions.billingRights.rights,
+      contains(Right.read),
+    );
 
     final db = await poolService.acquire();
     final session = await db
