@@ -388,6 +388,13 @@ const BusinessRules$json = {
       '5': 8,
       '10': 'isVatSelectionEnabled'
     },
+    {
+      '1': 'isAccountingCodeSelectionEnabled',
+      '3': 5,
+      '4': 1,
+      '5': 8,
+      '10': 'isAccountingCodeSelectionEnabled'
+    },
   ],
 };
 
@@ -397,4 +404,6 @@ final $typed_data.Uint8List businessRulesDescriptor = $convert.base64Decode(
     'NOZWdhdGl2ZVN0b2NrR3VhcmRFbmFibGVkEjwKGWlzUmVjZW50VGlja2V0RWRpdEVuYWJsZWQY'
     'AiABKAhSGWlzUmVjZW50VGlja2V0RWRpdEVuYWJsZWQSRAodcmVjZW50VGlja2V0RWRpdFdpbm'
     'Rvd01pbnV0ZXMYAyABKAVSHXJlY2VudFRpY2tldEVkaXRXaW5kb3dNaW51dGVzEjQKFWlzVmF0'
-    'U2VsZWN0aW9uRW5hYmxlZBgEIAEoCFIVaXNWYXRTZWxlY3Rpb25FbmFibGVk');
+    'U2VsZWN0aW9uRW5hYmxlZBgEIAEoCFIVaXNWYXRTZWxlY3Rpb25FbmFibGVkEkoKIGlzQWNjb3'
+    'VudGluZ0NvZGVTZWxlY3Rpb25FbmFibGVkGAUgASgIUiBpc0FjY291bnRpbmdDb2RlU2VsZWN0'
+    'aW9uRW5hYmxlZA==');

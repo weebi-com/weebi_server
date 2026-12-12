@@ -536,7 +536,7 @@ class ArticleRetailPb extends $pb.GeneratedMessage {
     $core.String? designation,
     ArticleKindPb? kind,
     $core.bool? status,
-    @$core.Deprecated('This field is deprecated.') $core.int? codeShortcut,
+    $core.int? codeShortcut,
     $core.String? creationDate,
     $core.String? updateDate,
     $core.String? statusUpdateDate,
@@ -660,16 +660,13 @@ class ArticleRetailPb extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   void clearStatus() => $_clearField(5);
 
-  @$core.Deprecated('This field is deprecated.')
+  /// Integer technical code, distinct from barcodeEAN.
   @$pb.TagNumber(6)
   $core.int get codeShortcut => $_getIZ(5);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   set codeShortcut($core.int value) => $_setSignedInt32(5, value);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   $core.bool hasCodeShortcut() => $_has(5);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   void clearCodeShortcut() => $_clearField(6);
 
@@ -755,7 +752,7 @@ class ArticleBasketPb extends $pb.GeneratedMessage {
     $core.String? designation,
     ArticleKindPb? kind,
     $core.bool? status,
-    @$core.Deprecated('This field is deprecated.') $core.int? codeShortcut,
+    $core.int? codeShortcut,
     $core.String? creationDate,
     $core.String? updateDate,
     $core.String? statusUpdateDate,
@@ -880,16 +877,13 @@ class ArticleBasketPb extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   void clearStatus() => $_clearField(5);
 
-  @$core.Deprecated('This field is deprecated.')
+  /// Integer technical code, distinct from barcodeEAN.
   @$pb.TagNumber(6)
   $core.int get codeShortcut => $_getIZ(5);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   set codeShortcut($core.int value) => $_setSignedInt32(5, value);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   $core.bool hasCodeShortcut() => $_has(5);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   void clearCodeShortcut() => $_clearField(6);
 
@@ -1320,7 +1314,7 @@ class ArticleUncountablePb extends $pb.GeneratedMessage {
     $core.String? designation,
     ArticleKindPb? kind,
     $core.bool? status,
-    @$core.Deprecated('This field is deprecated.') $core.int? codeShortcut,
+    $core.int? codeShortcut,
     $core.String? creationDate,
     $core.String? updateDate,
     $core.String? statusUpdateDate,
@@ -1441,16 +1435,13 @@ class ArticleUncountablePb extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   void clearStatus() => $_clearField(5);
 
-  @$core.Deprecated('This field is deprecated.')
+  /// Integer technical code, distinct from barcodeEAN.
   @$pb.TagNumber(6)
   $core.int get codeShortcut => $_getIZ(5);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   set codeShortcut($core.int value) => $_setSignedInt32(5, value);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   $core.bool hasCodeShortcut() => $_has(5);
-  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   void clearCodeShortcut() => $_clearField(6);
 

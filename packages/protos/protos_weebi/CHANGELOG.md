@@ -1,5 +1,12 @@
 # changelog
 
+## 1.5.5 - 2026 december
+
+- `codeShortcut` (`articleCode`) on retail, basket, and uncountable articles is no longer deprecated. It is the integer technical code, distinct from `barcodeEAN`.
+
+## 1.5.4 - 2026 december
+
+- `BusinessRules.isAccountingCodeSelectionEnabled`: show the ticket accounting code on checkout when set (hidden by default). The chart of accounts is separate; SYSCOHADA is the first one offered.
 
 ## 1.5.3 - 2026 december
 
