@@ -901,6 +901,7 @@ class BusinessRules extends $pb.GeneratedMessage {
     $core.bool? isRecentTicketEditEnabled,
     $core.int? recentTicketEditWindowMinutes,
     $core.bool? isVatSelectionEnabled,
+    $core.bool? isAccountingCodeSelectionEnabled,
   }) {
     final result = create();
     if (isNegativeStockGuardEnabled != null)
@@ -911,6 +912,9 @@ class BusinessRules extends $pb.GeneratedMessage {
       result.recentTicketEditWindowMinutes = recentTicketEditWindowMinutes;
     if (isVatSelectionEnabled != null)
       result.isVatSelectionEnabled = isVatSelectionEnabled;
+    if (isAccountingCodeSelectionEnabled != null)
+      result.isAccountingCodeSelectionEnabled =
+          isAccountingCodeSelectionEnabled;
     return result;
   }
 
@@ -935,6 +939,8 @@ class BusinessRules extends $pb.GeneratedMessage {
         protoName: 'recentTicketEditWindowMinutes')
     ..aOB(4, _omitFieldNames ? '' : 'isVatSelectionEnabled',
         protoName: 'isVatSelectionEnabled')
+    ..aOB(5, _omitFieldNames ? '' : 'isAccountingCodeSelectionEnabled',
+        protoName: 'isAccountingCodeSelectionEnabled')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -995,6 +1001,17 @@ class BusinessRules extends $pb.GeneratedMessage {
   $core.bool hasIsVatSelectionEnabled() => $_has(3);
   @$pb.TagNumber(4)
   void clearIsVatSelectionEnabled() => $_clearField(4);
+
+  /// when true, show the ticket accounting code on checkout (hidden by default).
+  /// The chart of accounts is not fixed here; SYSCOHADA is the first one offered.
+  @$pb.TagNumber(5)
+  $core.bool get isAccountingCodeSelectionEnabled => $_getBF(4);
+  @$pb.TagNumber(5)
+  set isAccountingCodeSelectionEnabled($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasIsAccountingCodeSelectionEnabled() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearIsAccountingCodeSelectionEnabled() => $_clearField(5);
 }
 
 const $core.bool _omitFieldNames =

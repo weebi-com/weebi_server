@@ -406,7 +406,8 @@ class FenceService extends FenceServiceBase {
         expireIn: Duration(days: 30),
         payload: {
           'userId': userPermission.userPermissions.userId,
-          'firmId': userPermission.userPermissions.firmId
+          'firmId': userPermission.userPermissions.firmId,
+          'tokenType': 'refresh',
         },
       );
       // refresh token only contains userId & firmId
@@ -618,38 +619,11 @@ class FenceService extends FenceServiceBase {
         throw GrpcError.internal('bridge token missing userId');
       }
 
-      final userPrivate = await _checkUserAndProtoIt(userId);
-      final userPermissions = UserPermissions.create()
-        ..mergeFromProto3Json(
-          userPrivate.permissions.toProto3Json() as Map<String, dynamic>,
-        );
-      await _applyHasClosedYearsClaim(userPermissions);
-
-      final accessJwt = JsonWebToken();
-      final payload = userPermissions.toProto3Json() as Map<String, dynamic>? ??
-          <String, dynamic>{};
-      accessJwt.createPayload(
-        userPermissions.userId,
-        expireIn: const Duration(days: 1),
-        payload: payload,
-      );
-      final accessToken = accessJwt.sign();
-
-      final refreshJwt = JsonWebToken();
-      refreshJwt.createPayload(
-        userPermissions.userId,
-        expireIn: const Duration(days: 30),
-        payload: {
-          'userId': userPermissions.userId,
-          'firmId': userPermissions.firmId,
-        },
-      );
-      final refreshToken = refreshJwt.sign();
-
+      final minted = await _mintTokensForUserId(userId);
       final sessionId = await _createWebSession(
-        accessToken: accessToken,
-        refreshToken: refreshToken,
-        userId: userPermissions.userId,
+        accessToken: minted.accessToken,
+        refreshToken: minted.refreshToken,
+        userId: userId,
         log: log,
       );
 
@@ -778,9 +752,10 @@ class FenceService extends FenceServiceBase {
         'expiresAt': newExpiresAt.toIso8601String(),
       });
 
+      // Only return the access JWT to Envoy — refreshToken stays server-side
+      // in MongoDB and must never be injected as an authorization bearer token.
       return Tokens(
         accessToken: jwt,
-        refreshToken: refreshToken,
       );
     } on GrpcError catch (e) {
       if (e.code == StatusCode.notFound ||
@@ -841,6 +816,7 @@ class FenceService extends FenceServiceBase {
       payload: {
         'userId': permissions.userId,
         'firmId': permissions.firmId,
+        'tokenType': 'refresh',
       },
     );
     return (accessToken: accessToken, refreshToken: jwt.sign());
@@ -878,6 +854,7 @@ class FenceService extends FenceServiceBase {
       payload: {
         'userId': read.user.userId,
         'firmId': read.user.permissions.firmId,
+        'tokenType': 'refresh',
       },
     );
     return (accessToken: accessToken, refreshToken: jwt.sign());
@@ -1228,6 +1205,7 @@ class FenceService extends FenceServiceBase {
           payload: {
             'userId': userPrivate.userId,
             //'firmId': userPrivate.firmId
+            'tokenType': 'refresh',
           });
       // refresh token only contains userId
       final newResfreshToken = jwt.sign();

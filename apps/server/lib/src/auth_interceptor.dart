@@ -70,6 +70,10 @@ FutureOr<GrpcError?> authInterceptor(ServiceCall call, ServiceMethod method) {
       return GrpcError.unauthenticated(
           'jwt.verify() == false, wrong/expired token ?');
     }
+    if (jwt.payload['tokenType'] == 'refresh') {
+      return GrpcError.unauthenticated(
+          'refresh token cannot be used as access token');
+    }
     if (jwt.sub.isEmpty) {
       authLogger.warning('Auth: JWT sub empty', extra: {'rpcMethod': method.name});
     }
